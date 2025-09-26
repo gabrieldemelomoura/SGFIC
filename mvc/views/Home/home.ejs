@@ -792,12 +792,14 @@
         type: "multiple",
         settings: {
             lang: "pt",
-            selection: { day: "multiple", default: datasAulas }
+            selection: { day: "multiple" },
         },
-        DOMTemplates: { months: { show: 3 } } // mostra 3 meses
+        
         });
+        calendarInstance.settings.selected.dates = datasAulas;
+    calendarInstance.init();
 
-        calendarInstance.init();
+        
       } catch (err) {
         console.error("Erro ao gerar calendário:", err);
       }
