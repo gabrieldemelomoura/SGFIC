@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Curso - SGSET</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome apenas para o ícone do header, que é específico -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Estrutura de layout principal */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-y: auto; /* Barra de rolagem no body, no canto direito do navegador */
+        }
+        main {
+            flex-grow: 1;
+        }
+        /* Indicador de status */
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .status-verde { background-color: #22c55e; }
+        .status-cinza { background-color: #6b7280; }
+        .status-vermelho { background-color: #ef4444; }
+        .status-sem-cor { border: 2px solid #d1d5db; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+ 
+    <% const isAssistente = usuario && usuario.cargo === 'assistente_social'; %>
+ 
+    <header class="bg-white border-b border-gray-200 py-3 px-6 flex-shrink-0">
+        <h2 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-graduation-cap text-red-600"></i> SENAI - SGSET</h2>
+    </header>
+ 
+    <main class="p-6 sm:p-8 lg:p-10 max-w-6xl mx-auto w-full">
+        <form action="/edit/<%= curso.id_curso %>" method="POST" id="editCourseForm" class="flex flex-col h-full">
+           
+            <div class="flex-grow space-y-6">
+                <div class="mb-1">
+                    <h1 class="text-3xl font-bold text-gray-900">Editar Curso</h1>
+                </div>
+ 
+                <!-- Seção: Informações do Curso -->
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900 mb-3 pb-2 border-b">Informações do Curso</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div>
+                            <label for="nomeCurso" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                                </svg>
+                                Nome do Curso
+                            </label>
+                            <input type="text" id="nomeCurso" name="nomeCurso" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: Microsft Power BI" value="<%= curso.nome %>" required <%= isAssistente ? 'disabled' : '' %>>
+                        </div>
+                        <div>
+                            <label for="nivelCurso" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                                </svg>
+                                Nível do Curso
+                            </label>
+                            <select id="nivelCurso" name="nivelCurso" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" required <%= isAssistente ? 'disabled' : '' %>>
+                                <option value="" disabled>Selecione o nível</option>
+                                <option value="iniciacao" <%= curso.nivel === 'iniciacao' ? 'selected' : '' %>>Iniciação</option>
+                                <option value="qualificacao" <%= curso.nivel === 'qualificacao' ? 'selected' : '' %>>Qualificação</option>
+                                <option value="especializacao" <%= curso.nivel === 'especializacao' ? 'selected' : '' %>>Especialização</option>
+                                <option value="aperfeicoamento" <%= curso.nivel === 'aperfeicoamento' ? 'selected' : '' %>>Aperfeiçoamento</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="nomeTurma" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                                Nome SGSET
+                            </label>
+                            <input type="text" id="nomeTurma" name="nomeTurma" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: MPBI" value="<%= curso.nome_sgset %>" required <%= isAssistente ? 'disabled' : '' %>>
+                        </div>
+                        <div>
+                            <label for="docente" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                Docente
+                            </label>
+                            <select id="docente" name="docente" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" <%= isAssistente ? 'disabled' : '' %>>
+                              <option value="" disabled>Selecione o Docente</option>
+                                <option value="Daniel" <%= curso.docente === 'Daniel' ? 'selected' : '' %>>Daniel</option>
+                                <option value="Gabriel" <%= curso.docente === 'Gabriel' ? 'selected' : '' %>>Gabriel</option>
+                                <option value="Kauã" <%= curso.docente === 'Kauã' ? 'selected' : '' %>>Kauã</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+ 
+                 <!-- Seção: Agenda e Local -->
+                <section>
+                  <h2 class="text-xl font-bold text-gray-900 mb-3 pb-2 border-b">Agenda e Local</h2>
+                  <!-- ÚNICA ALTERAÇÃO APLICADA AQUI -->
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                      <div>
+                          <label for="local" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                              </svg>
+                              Local
+                          </label>
+                          <input type="text" id="local" name="local" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: Lab 2" value="<%= curso.local %>" <%= isAssistente ? 'disabled' : '' %>>
+                      </div>
+                      <div>
+                          <label for="turno" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                              Turno
+                          </label>
+                          <select id="turno" name="turno" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" required <%= isAssistente ? 'disabled' : '' %>>
+                              <option value="" disabled>Selecione</option>
+                              <option value="M" <%= curso.turno === 'M' ? 'selected' : '' %>>Manhã</option>
+                              <option value="T" <%= curso.turno === 'T' ? 'selected' : '' %>>Tarde</option>
+                              <option value="N" <%= curso.turno === 'N' ? 'selected' : '' %>>Noite</option>
+                              <option value="I" <%= curso.turno === 'I' ? 'selected' : '' %>>Integral</option>
+                          </select>
+                      </div>
+                     
+                      <!-- Linha de Checkboxes para Dias da Semana -->
+                      <div class="md:col-span-2">
+                        <label class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
+                            </svg>
+                            Dias da Semana
+                        </label>
+ 
+                        <fieldset class="flex flex-wrap justify-between gap-y-2">
+                            <%
+                                const diasSelecionados = curso.dias ? curso.dias.split(',' ).map(d => d.trim()) : [];
+                            %>
+                            <div class="flex items-center">
+                                <input id="segunda" name="dias_semana[]" type="checkbox" value="Segunda" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" <%= diasSelecionados.includes('Segunda') ? 'checked' : '' %> <%= isAssistente ? 'disabled' : '' %>>
+                                <label for="segunda" class="ml-2 text-sm text-gray-600">Segunda</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="terca" name="dias_semana[]" type="checkbox" value="Terça" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" <%= diasSelecionados.includes('Terça') ? 'checked' : '' %> <%= isAssistente ? 'disabled' : '' %>>
+                                <label for="terca" class="ml-2 text-sm text-gray-600">Terça</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="quarta" name="dias_semana[]" type="checkbox" value="Quarta" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" <%= diasSelecionados.includes('Quarta') ? 'checked' : '' %> <%= isAssistente ? 'disabled' : '' %>>
+                                <label for="quarta" class="ml-2 text-sm text-gray-600">Quarta</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="quinta" name="dias_semana[]" type="checkbox" value="Quinta" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" <%= diasSelecionados.includes('Quinta') ? 'checked' : '' %> <%= isAssistente ? 'disabled' : '' %>>
+                                <label for="quinta" class="ml-2 text-sm text-gray-600">Quinta</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="sexta" name="dias_semana[]" type="checkbox" value="Sexta" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" <%= diasSelecionados.includes('Sexta') ? 'checked' : '' %> <%= isAssistente ? 'disabled' : '' %>>
+                                <label for="sexta" class="ml-2 text-sm text-gray-600">Sexta</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="sabado" name="dias_semana[]" type="checkbox" value="Sábado" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" <%= diasSelecionados.includes('Sábado') ? 'checked' : '' %> <%= isAssistente ? 'disabled' : '' %>>
+                                <label for="sabado" class="ml-2 text-sm text-gray-600">Sábado</label>
+                            </div>
+                        </fieldset>
+                      </div>
+ 
+                        <!-- Linha para datas e horas -->
+                        <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4">
+                            <div>
+                                <label for="horarioInicio" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    Início
+                                </label>
+                                <input type="time" id="horarioInicio" name="horarioInicio" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" value="<%= curso.horario_inicio %>" <%= isAssistente ? 'disabled' : '' %>>
+                            </div>
+                            <div>
+                                <label for="horarioFim" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    Término
+                                </label>
+                                <input type="time" id="horarioFim" name="horarioFim" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" value="<%= curso.horario_fim %>" <%= isAssistente ? 'disabled' : '' %>>
+                            </div>
+                            <div>
+                                <label for="dataInicio" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
+                                    </svg>
+                                    Data Início
+                                </label>
+                                <input type="date" id="dataInicio" name="dataInicio" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" value="<%= curso.inicio ? curso.inicio.toISOString( ).split('T')[0] : '' %>" <%= isAssistente ? 'disabled' : '' %>>
+                            </div>
+                            <div>
+                                <label for="dataTermino" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
+                                    </svg>
+                                    Data Término
+                                </label>
+                                <input type="date" id="dataTermino" name="dataTermino" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" value="<%= curso.termino ? curso.termino.toISOString( ).split('T')[0] : '' %>" <%= isAssistente ? 'disabled' : '' %>>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+ 
+                <!-- Seção: Vagas e Capacidade -->
+                <section>
+                  <h2 class="text-xl font-bold text-gray-900 mb-3 pb-2 border-b">Vagas e Capacidade</h2>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6">
+                      <div>
+                          <label for="cargaHoraria" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                              Carga Horária (h )
+                          </label>
+                          <input type="number" id="cargaHoraria" name="cargaHoraria" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: 40" value="<%= curso.carga_horaria %>" <%= isAssistente ? 'disabled' : '' %>>
+                      </div>
+                      <div>
+                          <label for="vagas" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                              </svg>
+                              Nº de Vagas
+                          </label>
+                          <input type="number" id="vagas" name="vagas" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: 25" value="<%= curso.vagas %>" <%= isAssistente ? 'disabled' : '' %>>
+                      </div>
+                      <div>
+                          <label for="matriculas" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+                              </svg>
+                              Matrículas Realizadas
+                          </label>
+                          <input type="number" id="matriculas" name="matriculas" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: 30" value="<%= curso.matriculas %>">
+                      </div>
+                  </div>
+                </section>
+ 
+                <!-- Seção: Informações Financeiras -->
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900 mb-3 pb-2 border-b">Informações Financeiras</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <input id="cursoPago" name="cursoPago" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" <%= curso.preco && curso.preco > 0 ? 'checked' : '' %> <%= isAssistente ? 'disabled' : '' %>>
+                            <label for="cursoPago" class="ml-2 text-sm font-medium text-gray-700">Este curso é pago</label>
+                        </div>
+                        <div id="camposCursoPago" class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4" style="display:<%= curso.preco && curso.preco > 0 ? 'grid' : 'none' %>;">
+                            <div>
+                                <label for="valorInteiro" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Valor Inteiro (R$  )
+                                </label>
+                                <input type="number" step="0.01" id="valorInteiro" name="valorInteiro" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" value="<%= curso.preco && curso.preco > 0 ? Number(curso.preco).toFixed(2) : '' %>" <%= isAssistente ? 'disabled' : '' %>>
+                            </div>
+                            <div>
+                                <label for="numeroParcelas" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                    </svg>
+                                    Nº de Parcelas
+                                </label>
+                                <input type="number" id="numeroParcelas" name="numeroParcelas" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" value="<%= curso.parcelas_max || '' %>" <%= isAssistente ? 'disabled' : '' %>>
+                            </div>
+                            <div>
+                                <label for="valorMensal" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                  </svg>                              
+                                    Valor Mensal (R$ )
+                                </label>
+                                <input type="number" step="0.01" id="valorMensal" name="valorMensal" class="w-full p-2 border bg-gray-100 border-gray-300 rounded-md" readonly value="<%= curso.preco && curso.preco > 0 && curso.parcelas_max ? (curso.preco / curso.parcelas_max).toFixed(2) : '' %>">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+ 
+                <!-- Seção: Status do Curso -->
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900 mb-3 pb-2 border-b">Status do Curso</h2>
+                    <div class="relative max-w-xs">
+                        <label for="statusCurso" class="sr-only">Status do Curso</label>
+                        <select id="statusCurso" name="statusCurso" class="w-full p-2 pr-10 border border-gray-300 rounded-md appearance-none focus:ring-2 focus:ring-blue-500" <%= isAssistente ? 'disabled' : '' %>>
+                            <option value="" disabled>Selecione o status atual</option>
+                            <option value="sem-cor" <%= curso.statusCurso === 'sem-cor' ? 'selected' : '' %>>Planejada</option>
+                            <option value="verde" <%= curso.statusCurso === 'verde' ? 'selected' : '' %>>Iniciou</option>
+                            <option value="cinza" <%= curso.statusCurso === 'cinza' ? 'selected' : '' %>>Finalizou</option>
+                            <option value="vermelho" <%= curso.statusCurso === 'vermelho' ? 'selected' : '' %>>Cancelada</option>
+                        </select>
+                        <span id="statusVisual" class="status-indicator pointer-events-none absolute top-1/2 -translate-y-1/2 right-3 status-<%= curso.statusCurso || 'sem-cor' %>"></span>
+                    </div>
+                </section>
+            </div>
+ 
+            <!-- Botões de Ação no final do formulário -->
+            <div class="mt-auto pt-6 flex justify-between items-center flex-shrink-0">
+                <a href="/home" class="text-sm font-medium text-gray-600 hover:text-gray-900 py-2 px-4 rounded-md hover:bg-gray-200 transition-colors">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Voltar
+                </a>
+                <button type="submit" class="bg-blue-600 text-white font-semibold py-2 px-5 rounded-md hover:bg-blue-700 transition-colors shadow-sm">
+                    Salvar Alterações
+                </button>
+            </div>
+        </form>
+    </main>
+ 
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+          const cursoPagoCheckbox = document.getElementById('cursoPago');
+          const camposCursoPagoDiv = document.getElementById('camposCursoPago');
+          const valorInteiroInput = document.getElementById('valorInteiro');
+          const numeroParcelasInput = document.getElementById('numeroParcelas');
+          const valorMensalInput = document.getElementById('valorMensal');
+          const statusCursoSelect = document.getElementById('statusCurso');
+          const statusVisualSpan = document.getElementById('statusVisual');
+     
+          const form = document.getElementById('editCourseForm');
+     
+          // Mostrar/ocultar campos de curso pago
+          cursoPagoCheckbox.addEventListener('change', function () {
+              camposCursoPagoDiv.style.display = this.checked ? 'grid' : 'none';
+              if (!this.checked) {
+                  valorInteiroInput.value = '';
+                  numeroParcelasInput.value = '';
+                  valorMensalInput.value = '';
+              }
+          });
+     
+          // Calcular valor mensal
+          function calcularValorMensal() {
+              const valor = parseFloat(valorInteiroInput.value);
+              const parcelas = parseInt(numeroParcelasInput.value);
+              if (isNaN(valor) || isNaN(parcelas) || parcelas === 0) {
+                  valorMensalInput.value = '';
+              } else {
+                  valorMensalInput.value = (valor / parcelas).toFixed(2);
+              }
+          }
+     
+          valorInteiroInput.addEventListener('input', calcularValorMensal);
+          numeroParcelasInput.addEventListener('input', calcularValorMensal);
+     
+          // Atualizar bolinha de status
+          function atualizarStatusVisual() {
+              statusVisualSpan.className = 'status-indicator pointer-events-none absolute top-1/2 -translate-y-1/2 right-3';
+              if (statusCursoSelect.value) {
+                  statusVisualSpan.classList.add('status-' + statusCursoSelect.value);
+              }
+          }
+     
+          statusCursoSelect.addEventListener('change', atualizarStatusVisual);
+          atualizarStatusVisual();
+     
+          // Coletar dias selecionados em campo hidden (mesmo comportamento do Bootstrap)
+          const diasCheckboxes = form.querySelectorAll('input[type="checkbox"][name="dias_semana"]');
+          const hiddenDiasInput = document.createElement('input');
+          hiddenDiasInput.type = 'hidden';
+          hiddenDiasInput.name = 'dias';
+          form.appendChild(hiddenDiasInput);
+     
+          form.addEventListener('submit', function () {
+              const diasSelecionados = Array.from(diasCheckboxes)
+                  .filter(chk => chk.checked)
+                  .map(chk => chk.value);
+              hiddenDiasInput.value = diasSelecionados.join(',');
+          });
+      });
+      </script>      
+</body>
+</html>

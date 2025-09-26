@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Novo Curso - SGFIC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome apenas para o ícone do header, que é específico -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Estrutura de layout principal */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-y: auto; /* Barra de rolagem no body, no canto direito do navegador */
+        }
+        main {
+            flex-grow: 1;
+        }
+        /* Indicador de status */
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .status-verde { background-color: #22c55e; }
+        .status-cinza { background-color: #6b7280; }
+        .status-vermelho { background-color: #ef4444; }
+        .status-sem-cor { border: 2px solid #d1d5db; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+ 
+    <header class="bg-white border-b border-gray-200 py-3 px-6 flex-shrink-0">
+        <h2 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-graduation-cap text-red-600"></i> SENAI - SGFIC</h2>
+    </header>
+ 
+    <main class="p-6 sm:p-8 lg:p-10 max-w-6xl mx-auto w-full">
+        <form action="/add" method="POST" id="createCourseForm" class="flex flex-col h-full">
+           
+            <div class="flex-grow space-y-6">
+                <div class="mb-1">
+                    <h1 class="text-3xl font-bold text-gray-900">Criar Novo Curso</h1>
+                </div>
+ 
+                <!-- Seção: Informações do Curso -->
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900 mb-3 pb-2 border-b">Informações do Curso</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div>
+                            <label for="nomeCurso" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                                </svg>
+                                Nome do Curso
+                            </label>
+                            <input type="text" id="nomeCurso" name="nomeCurso" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: Microsft Power BI" required>
+                        </div>
+                        <div>
+                            <label for="nivelCurso" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                                </svg>
+                                Nível do Curso
+                            </label>
+                            <select id="nivelCurso" name="nivelCurso" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" required>
+                                <option value="" disabled selected>Selecione o nível</option>
+                                <option value="iniciacao">Iniciação</option>
+                                <option value="qualificacao">Qualificação</option>
+                                <option value="especializacao">Especialização</option>
+                                <option value="aperfeicoamento">Aperfeiçoamento</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="nomeTurma" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                                Nome SGSET
+                            </label>
+                            <input type="text" id="nomeTurma" name="nomeTurma" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: MPBI" required>
+                        </div>
+                        <div>
+                            <label for="docente" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                Docente
+                            </label>
+                            <select id="docente" name="docente" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+                              <option value="" disabled selected>Selecione o Docente</option>
+                                <option value="Daniel">Daniel</option>
+                                <option value="Gabriel">Gabriel</option>
+                                <option value="Kauã">Kauã</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+ 
+                 <!-- Seção: Agenda e Local -->
+                <section>
+                  <h2 class="text-xl font-bold text-gray-900 mb-3 pb-2 border-b">Agenda e Local</h2>
+                  <!-- ÚNICA ALTERAÇÃO: A grade agora é md:grid-cols-2 para alinhar com a seção de cima -->
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                      <div>
+                          <label for="local" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                              </svg>
+                              Local
+                          </label>
+                          <input type="text" id="local" name="local" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: Lab 2">
+                      </div>
+                      <div>
+                          <label for="turno" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                              Turno
+                          </label>
+                          <select id="turno" name="turno" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" required>
+                              <option value="" disabled selected>Selecione</option>
+                              <option value="M">Manhã</option>
+                              <option value="T">Tarde</option>
+                              <option value="N">Noite</option>
+                              <option value="I">Integral</option>
+                          </select>
+                      </div>
+                     
+                      <!-- Linha de Checkboxes para Dias da Semana -->
+                       <div class="md:col-span-2">
+                          <label class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-2">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
+                              </svg>
+                              Dias da Semana
+                          </label>
+                         <fieldset class="flex flex-wrap justify-between gap-y-2">
+                            <div class="flex items-center">
+                                <input id="segunda" name="dias_semana[]" type="checkbox" value="Segunda" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <label for="segunda" class="ml-2 text-sm text-gray-600">Segunda</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="terca" name="dias_semana[]" type="checkbox" value="Terça" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <label for="terca" class="ml-2 text-sm text-gray-600">Terça</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="quarta" name="dias_semana[]" type="checkbox" value="Quarta" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <label for="quarta" class="ml-2 text-sm text-gray-600">Quarta</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="quinta" name="dias_semana[]" type="checkbox" value="Quinta" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <label for="quinta" class="ml-2 text-sm text-gray-600">Quinta</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="sexta" name="dias_semana[]" type="checkbox" value="Sexta" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <label for="sexta" class="ml-2 text-sm text-gray-600">Sexta</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="sabado" name="dias_semana[]" type="checkbox" value="Sábado" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <label for="sabado" class="ml-2 text-sm text-gray-600">Sábado</label>
+                            </div>
+                          </fieldset>
+                       </div>
+ 
+                        <!-- Linha para datas e horas -->
+                        <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4">
+                            <div>
+                                <label for="horarioInicio" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    Início
+                                </label>
+                                <input type="time" id="horarioInicio" name="horarioInicio" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="horarioFim" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    Término
+                                </label>
+                                <input type="time" id="horarioFim" name="horarioFim" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="dataInicio" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
+                                    </svg>
+                                    Data Início
+                                </label>
+                                <input type="date" id="dataInicio" name="dataInicio" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="dataTermino" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" />
+                                    </svg>
+                                    Data Término
+                                </label>
+                                <input type="date" id="dataTermino" name="dataTermino" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+ 
+                <!-- Seção: Vagas e Capacidade -->
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900 mb-3 pb-2 border-b">Vagas e Capacidade</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6">
+                        <div>
+                            <label for="cargaHoraria" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Carga Horária (h  )
+                            </label>
+                            <input type="number" id="cargaHoraria" name="cargaHoraria" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" min="1" placeholder="Ex: 160">
+                        </div>
+                        <div>
+                            <label for="vagas" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                                Nº de Vagas
+                            </label>
+                            <input type="number" id="vagas" name="vagas" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" min="1" placeholder="Ex: 30">
+                        </div>
+                        <div>
+                            <label for="matriculasRealizadas" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Matrículas Realizadas
+                            </label>
+                            <input type="number" id="matriculasRealizadas" name="matriculasRealizadas" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" min="0" placeholder="Ex: 20">
+                        </div>
+                    </div>
+                </section>
+ 
+                <!-- Seção: Pagamento -->
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900 mb-3 pb-2 border-b">Pagamento</h2>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="cursoPago" name="cursoPago" class="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                        <label for="cursoPago" class="ml-2 block text-sm font-medium text-gray-900">Este é um curso pago?</label>
+                    </div>
+                    <div id="camposCursoPago" style="display:none;" class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-4">
+                        <div>
+                            <label for="valorInteiro" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                              </svg>                              
+                                Valor Inteiro (R$  )
+                            </label>
+                            <input type="number" step="0.01" id="valorInteiro" name="valorInteiro" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="numeroParcelas" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                </svg>
+                                Nº de Parcelas
+                            </label>
+                            <input type="number" id="numeroParcelas" name="numeroParcelas" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="valorMensal" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                              </svg>                              
+                                Valor Mensal (R$  )
+                            </label>
+                            <input type="number" step="0.01" id="valorMensal" name="valorMensal" class="w-full p-2 border bg-gray-100 border-gray-300 rounded-md" readonly>
+                        </div>
+                    </div>
+                </section>
+ 
+                <!-- Seção: Status do Curso -->
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900 mb-3 pb-2 border-b">Status do Curso</h2>
+                    <div class="relative max-w-xs">
+                        <label for="statusCurso" class="sr-only">Status do Curso</label>
+                        <select id="statusCurso" name="statusCurso" class="w-full p-2 pr-10 border border-gray-300 rounded-md appearance-none focus:ring-2 focus:ring-blue-500">
+                            <option value="" disabled selected>Selecione o status atual</option>
+                            <option value="sem-cor">Planejada</option>
+                            <option value="verde">Iniciou</option>
+                            <option value="cinza">Finalizou</option>
+                            <option value="vermelho">Cancelada</option>
+                        </select>
+                        <span id="statusVisual" class="status-indicator pointer-events-none absolute top-1/2 -translate-y-1/2 right-3"></span>
+                    </div>
+                </section>
+            </div>
+ 
+            <!-- Botões de Ação no final do formulário -->
+            <div class="mt-auto pt-6 flex justify-between items-center flex-shrink-0">
+                <a href="/home" class="text-sm font-medium text-gray-600 hover:text-gray-900 py-2 px-4 rounded-md hover:bg-gray-200 transition-colors">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Voltar
+                </a>
+                <button type="submit" class="bg-blue-600 text-white font-semibold py-2 px-5 rounded-md hover:bg-blue-700 transition-colors shadow-sm">
+                    Criar Curso
+                </button>
+            </div>
+        </form>
+    </main>
+ 
+    <script>
+        // O JavaScript permanece exatamente o mesmo
+        document.addEventListener('DOMContentLoaded', function () {
+            const cursoPagoCheckbox = document.getElementById('cursoPago');
+            const camposCursoPagoDiv = document.getElementById('camposCursoPago');
+            const valorInteiroInput = document.getElementById('valorInteiro');
+            const numeroParcelasInput = document.getElementById('numeroParcelas');
+            const valorMensalInput = document.getElementById('valorMensal');
+            const statusCursoSelect = document.getElementById('statusCurso');
+            const statusVisualSpan = document.getElementById('statusVisual');
+ 
+            cursoPagoCheckbox.addEventListener('change', function () {
+                camposCursoPagoDiv.style.display = this.checked ? 'grid' : 'none';
+            });
+ 
+            function calcularValorMensal() {
+                const valor = parseFloat(valorInteiroInput.value) || 0;
+                const parcelas = parseInt(numeroParcelasInput.value) || 1;
+                valorMensalInput.value = (valor > 0 && parcelas > 0) ? (valor / parcelas).toFixed(2) : '';
+            }
+ 
+            valorInteiroInput.addEventListener('input', calcularValorMensal);
+            numeroParcelasInput.addEventListener('input', calcularValorMensal);
+ 
+            function atualizarStatusVisual() {
+                const selectedValue = statusCursoSelect.value;
+                statusVisualSpan.className = 'status-indicator pointer-events-none absolute top-1/2 -translate-y-1/2 right-3';
+                if (selectedValue) {
+                    statusVisualSpan.classList.add('status-' + selectedValue);
+                }
+            }
+ 
+            statusCursoSelect.addEventListener('change', atualizarStatusVisual);
+            atualizarStatusVisual();
+        });
+    </script>
+</body>
+</html>

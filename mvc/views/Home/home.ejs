@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Cursos - SGFIC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro/build/vanilla-calendar.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro/build/vanilla-calendar.min.js"></script>
+    <style>
+         /* Transições e Estilos da Navegação Lateral */
+         body {
+            padding-left: 72px; /* Espaço para a nav recolhida (um pouco menor ) */
+            transition: padding-left 0.3s ease-in-out;
+        }
+
+        #side-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 72px; /* Largura recolhida (um pouco menor) */
+            background-color: #111827; /* bg-gray-900 */
+            color: white;
+            overflow: hidden;
+            transition: width 0.3s ease-in-out;
+            z-index: 100;
+        }
+
+        #side-nav:hover {
+            width: 240px; /* Largura expandida (diminuída) */
+        }
+
+        .nav-link-text {
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+            white-space: nowrap;
+        }
+
+        #side-nav:hover .nav-link-text {
+            opacity: 1;
+            transition-delay: 0.1s;
+        }
+        
+        /* Ajuste no padding e alinhamento dos links */
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem; /* 16px */
+            padding: 1rem; /* 12px */
+            border-radius: 0.5rem; /* 8px */
+        }
+
+        .nav-link i {
+            font-size: 1.125rem; /* 18px */
+            text-align: center;
+        }
+
+        /* Ajuste no padding do container da nav */
+        #side-nav-container {
+            padding: 0.6rem; /* 16px */
+        }
+        
+        /* Transição suave para a linha de detalhes */
+        .details-container {
+            transition: max-height 0.4s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        .details-container.open {
+            max-height: 500px;
+        }
+        .rotate-180 {
+            transform: rotate(180deg);
+        }
+        .transition-transform {
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        /* Estilos para barra de progresso */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+        
+        .progress-fill.high {
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+        }
+        
+        .progress-fill.medium {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
+        
+        .progress-fill.low {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+        
+        /* Badge styles para turnos */
+        .turno-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            gap: 4px;
+        }
+        
+        .turno-manha {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .turno-tarde {
+            background-color: #fed7aa;
+            color: #9a3412;
+        }
+        
+        .turno-noite {
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+        
+        .turno-integral {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+        
+        /* Hover effects */
+        .icon-hover {
+            transition: all 0.2s ease;
+        }
+        
+        .icon-hover:hover {
+            transform: scale(1.1);
+        }
+
+        /* Estilos para indicadores de status */
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .status-planejada {
+            background-color: #fbbf24;
+            border: 2px solid #f59e0b;
+        }
+        
+        .status-iniciou {
+            background-color: #10b981;
+            border: 2px solid #059669;
+        }
+        
+        .status-finalizou {
+            background-color: #6b7280;
+            border: 2px solid #4b5563;
+        }
+        
+        .status-cancelada {
+            background-color: #ef4444;
+            border: 2px solid #dc2626;
+        }
+
+        /* Badge de status */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            gap: 6px;
+        }
+        
+        .status-badge.planejada {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-badge.iniciou {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-badge.finalizou {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+        
+        .status-badge.cancelada {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <!-- Navegação Lateral -->
+    <nav id="side-nav" class="">
+        <div id="side-nav-container" class="flex flex-col">
+            <div class="flex items-center gap-4 mb-8 ml-2 h-10">
+                <i class="fa-solid fa-layer-group text-3xl text-blue-400"></i>
+                <span class="nav-link-text font-bold text-xl">SGFIC</span>
+            </div>
+            <ul class="flex flex-col gap-2">
+                <li>
+                    <a href="#" class="nav-link bg-gray-700 text-white">
+                        <i class="fa-solid fa-house"></i>
+                        <span class="nav-link-text font-semibold">Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/feriados" class="nav-link hover:bg-gray-700 text-gray-300 hover:text-white">
+                        <i class="fa-solid fa-calendar-alt"></i>
+                        <span class="nav-link-text font-semibold">Cadastro de Feriados</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <% const isAssistente = usuario && usuario.cargo === 'assistente_social'; %>
+    <% const podeExcluir = usuario && (usuario.cargo === 'diretor' || usuario.cargo === 'coordenador'); %>
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
+                    <i class="fas fa-graduation-cap text-blue-600"></i>
+                    Cursos SGFIC
+                </h1>
+                <p class="text-gray-500 mt-1">Gerencie os cursos cadastrados na plataforma.</p>
+            </div>
+            <form action="/create" method="get" class="mt-4 sm:mt-0">
+                <button 
+                    type="submit" 
+                    class="flex items-center justify-center bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-blue-700 transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                    <%- isAssistente ? 'disabled' : '' %>>
+                    <i class="fa-solid fa-plus mr-2"></i>
+                    Criar Novo Curso
+                </button>
+            </form>
+        </header>
+
+        <!-- Filtro e Busca -->
+        <div class="mb-6">
+            <div class="flex flex-row gap-4 items-center">
+                <div class="relative w-full max-w-md">
+                    <input id="input-busca" type="text" placeholder="Pesquisar curso..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <div class="w-full max-w-xs">
+                    <select id="select-filtro" class="w-25 h-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="nome_sgset">Filtrar por Nome SGSET</option>
+                        <option value="docente">Filtrar por Docente</option>
+                        <option value="nivel">Filtrar por Nivel</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Legenda de Status -->
+        <div class="flex flex-wrap gap-x-4 gap-y-2 mb-4 text-xs text-gray-600">
+            <div class="flex items-center gap-2">
+                <div class="status-indicator status-planejada"></div>
+                <span><i class="fas fa-clock mr-1"></i>Planejada</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="status-indicator status-iniciou"></div>
+                <span><i class="fas fa-play mr-1"></i>Iniciou</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="status-indicator status-finalizou"></div>
+                <span><i class="fas fa-check mr-1"></i>Finalizou</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="status-indicator status-cancelada"></div>
+                <span><i class="fas fa-times mr-1"></i>Cancelada</span>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+                        <tr class="border-b border-gray-200">
+                            <th class="px-6 py-4 text-left">
+                                <i class="fas fa-book mr-2"></i>Nome do Curso
+                            </th>
+                            <th class="px-6 py-4 text-left">
+                                <i class="fas fa-tag mr-2"></i>Nome SGSET
+                            </th>
+                            <th class="px-6 py-4 text-left">
+                                <i class="fas fa-clock mr-2"></i>Turno
+                            </th>
+                            <th class="px-6 py-4 text-left">
+                                <i class="fas fa-calendar-plus mr-2"></i>Início
+                            </th>
+                            <th class="px-6 py-4 text-left">
+                                <i class="fas fa-calendar-check mr-2"></i>Fim
+                            </th>
+                            <th class="px-6 py-4 text-left">
+                                <i class="fas fa-users mr-2"></i>Ocupação
+                            </th>
+                            <th class="px-6 py-4 text-center">
+                                <i class="fas fa-info-circle mr-2"></i>Status
+                            </th>
+                            <th class="px-6 py-4 text-center">
+                                <i class="fas fa-cogs mr-2"></i>Ações
+                            </th>
+                            <th class="w-16"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (cursos && cursos.length > 0) { %>
+                            <% cursos.forEach(curso => { %>
+                                <%
+                                    const precoNum = Number(curso.preco) || 0;
+                                    const parcelasNum = parseInt(curso.parcelas_max) || 0;
+                                    const mensal = parcelasNum > 0 ? (precoNum / parcelasNum) : 0;
+                                    const formatBR = (v) => (Number(v) || 0).toFixed(2).replace('.', ',');
+                                    
+                                    const formatarDataBR = (dataString) => {
+                                        if (!dataString || dataString === '-') return '-';
+                                        try {
+                                            const [dia, mes, ano] = dataString.split('/');
+                                            if (dia && mes && ano) {
+                                                return `${dia}/${mes}/${ano}`;
+                                            }
+                                            const date = new Date(dataString);
+                                            if (isNaN(date.getTime())) return '-';
+                                            return date.toLocaleDateString('pt-BR');
+                                        } catch (e) {
+                                            return '-';
+                                        }
+                                    };
+
+                                    // Mapeamento de status para classes e labels
+                                    const statusInfo = {
+                                        'verde': { class: 'iniciou', label: 'Iniciou', indicator: 'status-iniciou' },
+                                        'cinza': { class: 'finalizou', label: 'Finalizou', indicator: 'status-finalizou' },
+                                        'vermelho': { class: 'cancelada', label: 'Cancelada', indicator: 'status-cancelada' },
+                                        'sem-cor': { class: 'planejada', label: 'Planejada', indicator: 'status-planejada' }
+                                    };
+                                    const status = statusInfo[curso.statusCurso] || statusInfo['sem-cor'];
+                                    
+                                    // Cálculo da barra de progresso
+                                    const matriculas = parseInt(curso.matriculas) || 0;
+                                    const vagas = parseInt(curso.vagas) || 1;
+                                    const ocupacao = Math.round((matriculas / vagas) * 100);
+                                    let progressClass = 'low';
+                                    if (ocupacao >= 80) progressClass = 'high';
+                                    else if (ocupacao >= 50) progressClass = 'medium';
+                                %>
+                                <tr class="main-row border-b border-gray-200 cursor-pointer transition-colors bg-white hover:bg-gray-50"
+                                data-nome_sgset="<%= curso.nome_sgset %>"
+                                data-docente="<%= curso.docente %>"
+                                data-nivel="<%= curso.nivel %>">
+                                    <td class="px-6 py-4 font-medium text-gray-900">
+                                        <i class="fas fa-book mr-2"></i><%= curso.nome || '-' %>
+                                    </td>
+                                    <td class="px-6 py-4 text-gray-600">
+                                        <i class="fas fa-tag mr-2"></i><%= curso.nome_sgset || '-' %>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <% if (curso.turno && curso.turno !== '-') { 
+                                            const turnos = {
+                                              'm': { badge: 'turno-manha',    icon: 'fas fa-sun' },
+                                              't': { badge: 'turno-tarde',    icon: 'fas fa-cloud-sun' },
+                                              'n': { badge: 'turno-noite',    icon: 'fas fa-moon' },
+                                              'i': { badge: 'turno-integral', icon: 'fas fa-clock' },
+                                            };
+                                     
+                                            const turnoKey = (curso.turno || '').toLowerCase();
+                                            const turnoData = turnos[turnoKey] || { badge: 'turno-default', icon: 'fas fa-question' };
+                                     
+                                            // Exibição bonita do nome (opcional)
+                                            const nomesTurno = { m: 'Manhã', t: 'Tarde', n: 'Noite', i: 'Integral' };
+                                            const turnoLabel = nomesTurno[turnoKey] || curso.turno;
+                                       %>
+                                            <div class="turno-badge <%= turnoData.badge %>">
+                                              <i class="<%= turnoData.icon %>"></i>
+                                              <%= turnoLabel %>
+                                            </div>
+                                       <% } else { %>
+                                            <span class="text-gray-600">-</span>
+                                       <% } %>                           
+                                    </td>                                      
+                                    <td class="px-6 py-4 text-gray-600">
+                                        <i class="fas fa-play-circle text-green-500 mr-2"></i>
+                                        <%= formatarDataBR(curso.dataInicio) %>
+                                    </td>
+                                    <td class="px-6 py-4 text-gray-600">
+                                        <i class="fas fa-stop-circle text-red-500 mr-2"></i>
+                                        <%= formatarDataBR(curso.dataInicio) %>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <% if (curso.matriculas !== undefined && curso.vagas !== undefined) { %>
+                                            <div class="flex flex-col gap-2">
+                                                <div class="flex justify-between text-xs text-gray-600">
+                                                    <span><%= matriculas %>/<%= vagas %></span>
+                                                    <span><%= ocupacao %>%</span>
+                                                </div>
+                                                <div class="progress-bar">
+                                                    <div class="progress-fill <%= progressClass %>" style="width: <%= ocupacao %>%"></div>
+                                                </div>
+                                            </div>
+                                        <% } else { %>
+                                            <span class="text-gray-600">-</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <div class="status-badge <%= status.class %>">
+                                            <div class="status-indicator <%= status.indicator %>"></div>
+                                            <%= status.label %>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center justify-center gap-4">
+                                            <a href="/edit/<%= curso.id %>" class="text-gray-500 hover:text-blue-600 icon-hover" title="Editar" onclick="event.stopPropagation()">
+                                                <i class="fa-solid fa-pencil"></i>
+                                            </a>
+                                            <button type="button"
+                                                class="text-gray-500 hover:text-red-600 disabled:text-gray-400 disabled:cursor-not-allowed delete-btn icon-hover"
+                                                data-id="<%= curso.id %>"
+                                                data-nome="<%= curso.nome %>"
+                                                <%- !podeExcluir ? 'disabled' : '' %>>
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                            <a id="abrirModalBtn" href="javascript:void(0);"
+                                                class="text-gray-500 hover:text-blue-600"
+                                                title="Calendário"
+                                                onclick="gerarCalendario(this)"
+                                                data-data_inicio="<%= curso.dataInicio %>"
+                                                data-carga_horaria="<%= curso.cargaHoraria %>"
+                                                data-dias_semana='<%= JSON.stringify(curso.dias) %>'
+                                                data-horario_inicio="<%= curso.horarioInicio %>"
+                                                data-horario_termino="<%= curso.horarioFim %>">
+                                                <i class="fa-solid fa-calendar"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <i class="fa-solid fa-chevron-down text-gray-500 transition-transform"></i>
+                                    </td>
+                                </tr>
+                                <tr class="details-row">
+                                    <td colspan="9" class="p-0">
+                                        <div class="details-container bg-gray-50/80">
+                                            <div class="p-6 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4 text-sm">
+                                                <div class="detail-item">
+                                                    <h4 class="font-semibold text-gray-500 flex items-center gap-2">
+                                                        <i class="fas fa-layer-group"></i>Nível
+                                                    </h4>
+                                                    <p class="text-gray-800"><%= curso.nivel || '-' %></p>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <h4 class="font-semibold text-gray-500 flex items-center gap-2">
+                                                        <i class="fas fa-chalkboard-teacher"></i>Docente
+                                                    </h4>
+                                                    <p class="text-gray-800"><%= curso.docente || '-' %></p>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <h4 class="font-semibold text-gray-500 flex items-center gap-2">
+                                                        <i class="fas fa-map-marker-alt"></i>Local
+                                                    </h4>
+                                                    <p class="text-gray-800"><%= curso.local || '-' %></p>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <h4 class="font-semibold text-gray-500 flex items-center gap-2">
+                                                        <i class="fas fa-clock"></i>Carga Horária
+                                                    </h4>
+                                                    <p class="text-gray-800"><%= curso.cargaHoraria ? curso.cargaHoraria + 'h' : '-' %></p>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <h4 class="font-semibold text-gray-500 flex items-center gap-2">
+                                                        <i class="fas fa-calendar-week"></i>Dias da Semana
+                                                    </h4>
+                                                    <p class="text-gray-800"><%= curso.dias || '-' %></p>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <h4 class="font-semibold text-gray-500 flex items-center gap-2">
+                                                        <i class="fas fa-clock"></i>Horário
+                                                    </h4>
+                                                    <p class="text-gray-800"><%= curso.horarioInicio || '--:--' %> - <%= curso.horarioFim || '--:--' %></p>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <h4 class="font-semibold text-gray-500 flex items-center gap-2">
+                                                        <i class="fas fa-dollar-sign"></i>Valor
+                                                    </h4>
+                                                    <p class="text-gray-800">
+                                                        <% if (precoNum > 0) { %>
+                                                            R$ <%= formatBR(precoNum) %>
+                                                            <% if (parcelasNum > 0) { %>
+                                                                <br><small class="text-gray-500"><%= parcelasNum %>x de R$ <%= formatBR(mensal) %></small>
+                                                            <% } %>
+                                                        <% } else { %>
+                                                            Gratuito
+                                                        <% } %>
+                                                    </p>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <h4 class="font-semibold text-gray-500 flex items-center gap-2">
+                                                        <i class="fas fa-info-circle"></i>Status Detalhado
+                                                    </h4>
+                                                    <p class="text-gray-800">
+                                                        <div class="status-badge <%= status.class %>">
+                                                            <div class="status-indicator <%= status.indicator %>"></div>
+                                                            <%= status.label %>
+                                                        </div>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr class="border-t">
+                                <td colspan="9" class="text-center py-16 text-gray-500">
+                                    <i class="fa-solid fa-folder-open fa-3x mb-3"></i>
+                                    <p class="font-medium">Nenhum curso encontrado</p>
+                                    <p class="text-sm">Clique em "Criar Novo Curso" para começar.</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Deleção -->
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <!-- Header do Modal -->
+            <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-red-600"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900">Confirmar Exclusão</h3>
+                </div>
+                <button type="button" id="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Corpo do Modal -->
+            <div class="p-6">
+                <p class="text-gray-600 mb-4">
+                    Tem certeza que deseja excluir o curso <strong id="courseNameToDelete"></strong>?
+                </p>
+                <p class="text-sm text-red-600 bg-red-50 p-3 rounded-md">
+                    <i class="fas fa-warning mr-2"></i>
+                    Esta ação não pode ser desfeita. Todos os dados relacionados ao curso serão permanentemente removidos.
+                </p>
+            </div>
+            
+            <!-- Footer do Modal -->
+            <div class="flex items-center justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50">
+                <button type="button" id="cancelDelete" class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
+                    <i class="fas fa-times mr-2"></i>
+                    Cancelar
+                </button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors">
+                        <i class="fas fa-trash mr-2"></i>
+                        Excluir Curso
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="meuModal" class="fixed inset-0 bg-black bg-opacity-50 flex justify-end hidden">
+        <div class="bg-white w-1/2 h-full p-6 shadow-lg relative overflow-y-auto">
+          <button id="fecharModal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+          <h2 class="text-xl font-bold mb-4">Calendário do Curso</h2>
+          <div id="calendar" class="w-full"></div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tableBody = document.querySelector('tbody');
+        const deleteModal = document.getElementById('deleteModal');
+        const deleteForm = document.getElementById('deleteForm');
+        const courseNameElement = document.getElementById('courseNameToDelete');
+        const closeModalBtn = document.getElementById('closeModal');
+        const cancelDeleteBtn = document.getElementById('cancelDelete');
+
+        // Funcionalidade de expandir/recolher detalhes (mantida)
+        tableBody.addEventListener('click', function(event) {
+            const mainRow = event.target.closest('.main-row');
+            if (!mainRow) return;
+
+            if (event.target.closest('a') || event.target.closest('button')) {
+                return;
+            }
+
+            const detailsRow = mainRow.nextElementSibling;
+            const detailsContainer = detailsRow.querySelector('.details-container');
+            const icon = mainRow.querySelector('.fa-chevron-down');
+
+            if (detailsContainer) {
+                detailsContainer.classList.toggle('open');
+                icon.classList.toggle('rotate-180');
+            }
+        });
+
+        // Funcionalidade do modal de deleção
+        document.addEventListener('click', function(event) {
+            if (event.target.closest('.delete-btn')) {
+                const deleteBtn = event.target.closest('.delete-btn');
+                const cursoId = deleteBtn.getAttribute('data-id');
+                const cursoNome = deleteBtn.getAttribute('data-nome');
+                
+                // Configura o modal
+                courseNameElement.textContent = cursoNome;
+                deleteForm.action = `/delete/${cursoId}`;
+                
+                // Mostra o modal
+                deleteModal.classList.remove('hidden');
+            }
+        });
+
+        // Função para fechar o modal
+        function closeModal() {
+            deleteModal.classList.add('hidden');
+        }
+
+        // Event listeners para fechar o modal
+        closeModalBtn.addEventListener('click', closeModal);
+        cancelDeleteBtn.addEventListener('click', closeModal);
+        
+        // Fechar modal clicando no backdrop
+        deleteModal.addEventListener('click', function(event) {
+            if (event.target === deleteModal) {
+                closeModal();
+            }
+        });
+
+        // Fechar modal com ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && !deleteModal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    });
+
+    const sideNav = document.getElementById('side-nav');
+    const body = document.body;
+
+    sideNav.addEventListener('mouseenter', () => {
+        body.style.paddingLeft = '240px';
+    });
+
+    sideNav.addEventListener('mouseleave', () => {
+        body.style.paddingLeft = '72px';
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('input-busca');
+        const select = document.getElementById('select-filtro');
+        const linhas = document.querySelectorAll('tbody tr.main-row');
+
+        function filtrarTabela() {
+            const busca = input.value.toLowerCase();
+            const filtro = select.value;
+
+            linhas.forEach(linha => {
+                const valor = (linha.dataset[filtro] || '').toLowerCase();
+                const detailsRow = linha.nextElementSibling; // linha de detalhes
+                if (valor.includes(busca)) {
+                    linha.style.display = '';
+                    if (detailsRow) detailsRow.style.display = '';
+                } else {
+                    linha.style.display = 'none';
+                    if (detailsRow) detailsRow.style.display = 'none';
+                }
+            });
+        }
+
+        input.addEventListener('input', filtrarTabela);
+        select.addEventListener('change', filtrarTabela);
+    });
+
+
+    </script>
+
+<script>
+    const modal = document.getElementById("meuModal");
+    const btnFechar = document.getElementById("fecharModal");
+    let calendarInstance; // instância global
+    
+    btnFechar.addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.add("hidden"); });
+    
+    async function gerarCalendario(elemento) {
+      modal.classList.remove("hidden");
+    
+      // Campos do dataset
+      const data_inicio = elemento.dataset.data_inicio;
+      const carga_horaria = parseInt(elemento.dataset.carga_horaria, 10);
+      const horario_inicio = parseInt(elemento.dataset.horario_inicio, 10);
+      const horario_termino = parseInt(elemento.dataset.horario_termino, 10);
+    
+    
+      const dias = elemento.dataset.dias_semana.replace(/"/g, "").split(",")
+
+      const dias_semana = []
+
+      for(let d of dias)
+      {
+            if(d == "Segunda")
+            {
+                dias_semana.push(1)
+            }
+            else if(d == "Terça")
+            {
+                dias_semana.push(2)
+            }
+            else if(d == "Quarta")
+            {
+                dias_semana.push(3)
+            }
+            else if(d == "Quinta")
+            {
+                dias_semana.push(4)
+            }
+            else if(d == "Sexta")
+            {
+                dias_semana.push(5)
+            }
+            else if(d == "Sábado")
+            {
+                dias_semana.push(6)
+            }
+            else if(d == "Domingo")
+            {
+                dias_semana.push(0)
+            }
+      }
+
+      try {
+        // Requisição para gerar calendário
+        const response = await fetch("http://localhost:3000/calendar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            data_inicio,
+            carga_horaria,
+            dias_semana,
+            horario_inicio,
+            horario_termino
+          })
+        });
+    
+        const data = await response.json();
+    
+        // Extrai datas das aulas
+        const datasAulas = [];
+        Object.values(data.calendar).forEach(lista => {
+          lista.forEach(aula => datasAulas.push(aula.data.split("T")[0]));
+        });
+    
+       
+    
+        // Destroi calendário anterior, se existir
+        if (calendarInstance) calendarInstance.destroy();
+    
+        // Inicializa VanillaCalendar
+        calendarInstance = new VanillaCalendar("#calendar", {
+        type: "multiple",
+        settings: {
+            lang: "pt",
+            selection: { day: "multiple", default: datasAulas }
+        },
+        DOMTemplates: { months: { show: 3 } } // mostra 3 meses
+        });
+
+        calendarInstance.init();
+      } catch (err) {
+        console.error("Erro ao gerar calendário:", err);
+      }
+    }
+    </script>
+
+</body>
+</html>
+
