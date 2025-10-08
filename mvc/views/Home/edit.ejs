@@ -14,6 +14,8 @@
             flex-direction: column;
             min-height: 100vh;
             overflow-y: auto; /* Barra de rolagem no body, no canto direito do navegador */
+            padding-left: 72px; /* Espaço para a nav recolhida (um pouco menor ) */
+            transition: padding-left 0.3s ease-in-out;
         }
         main {
             flex-grow: 1;
@@ -27,16 +29,134 @@
         .status-verde { background-color: #22c55e; }
         .status-cinza { background-color: #6b7280; }
         .status-vermelho { background-color: #ef4444; }
-        .status-sem-cor { border: 2px solid #d1d5db; }
+        .status-sem-cor { 
+            background-color: #fbbf24;
+            border: 2px solid #f59e0b;}
+
+        #side-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 72px; /* Largura recolhida (um pouco menor) */
+            background-color: #111827; /* bg-gray-900 */
+            color: white;
+            overflow: hidden;
+            transition: width 0.3s ease-in-out;
+            z-index: 100;
+        }
+
+        #side-nav:hover {
+            width: 250px; /* Largura expandida (diminuída) */
+        }
+
+        .nav-link-text {
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+            white-space: nowrap;
+        }
+
+        #side-nav:hover .nav-link-text {
+            opacity: 1;
+            transition-delay: 0.1s;
+        }
+        
+        /* Ajuste no padding e alinhamento dos links */
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem; /* 16px */
+            padding: 1rem; /* 12px */
+            border-radius: 0.5rem; /* 8px */
+        }
+
+        .nav-link i {
+            font-size: 1.125rem; /* 18px */
+            text-align: center;
+        }
+
+        /* Ajuste no padding do container da nav */
+        #side-nav-container {
+            padding: 0.6rem; /* 16px */
+        }
+        /* Estilo para o botão de logout fixado no final */
+        .logout-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 0.6rem;
+            border-top: 1px solid #374151; /* border-gray-700 */
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .logout-btn:hover {
+            background-color: #991b1b; /* red-800 */
+        }
+
+        .logout-btn i {
+            font-size: 1.125rem;
+            text-align: center;
+        }
     </style>
 </head>
 <body class="bg-gray-50 font-sans">
- 
-    <% const isAssistente = usuario && usuario.cargo === 'assistente_social'; %>
- 
-    <header class="bg-white border-b border-gray-200 py-3 px-6 flex-shrink-0">
-        <h2 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-graduation-cap text-red-600"></i> SENAI - SGSET</h2>
-    </header>
+
+    <% const isAssistente = usuario && usuario.cargo === 'asa'; %>
+
+    <!-- Navegação Lateral -->
+    <nav id="side-nav" class="">
+        <div id="side-nav-container" class="flex flex-col">
+            <div class="flex items-center gap-4 mb-8 ml-2 h-10">
+                <i class="fa-solid fa-layer-group text-3xl text-blue-400"></i>
+                <span class="nav-link-text font-bold text-xl">SGFIC</span>
+            </div>
+            <ul class="flex flex-col gap-2">
+                <li>
+                    <a href="/home" class="nav-link bg-gray-700 text-white">
+                        <i class="fa-solid fa-house"></i>
+                        <span class="nav-link-text font-semibold">Home</span>
+                    </a>
+                </li>
+                <% if (!isAssistente) { %>
+                <li>
+                    <a href="/feriados" class="nav-link hover:bg-gray-700 text-gray-300 hover:text-white">
+                        <i class="fa-solid fa-calendar-alt"></i>
+                        <span class="nav-link-text font-semibold">Gerenciar Feriados</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/docentes" class="nav-link hover:bg-gray-700 text-gray-300 hover:text-white">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span class="nav-link-text font-semibold">Gerenciar Docentes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/usuarios" class="nav-link hover:bg-gray-700 text-gray-300 hover:text-white">
+                        <i class="fas fa-user mr-2"></i>
+                        <span class="nav-link-text font-semibold">Gerenciar Usuários</span>
+                    </a>
+                </li>
+                <% } %>
+            </ul>
+        </div>
+         <!-- Botão de Logout -->
+         <div class="logout-container">
+            <a href="/logout" class="logout-btn bg-red-900 text-white hover:bg-red-800 w-full">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="nav-link-text font-semibold">Logout</span>
+            </a>
+        </div>
+    </nav>
  
     <main class="p-6 sm:p-8 lg:p-10 max-w-6xl mx-auto w-full">
         <form action="/edit/<%= curso.id_curso %>" method="POST" id="editCourseForm" class="flex flex-col h-full">
@@ -81,7 +201,7 @@
                                 </svg>
                                 Nome SGSET
                             </label>
-                            <input type="text" id="nomeTurma" name="nomeTurma" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: MPBI" value="<%= curso.nome_sgset %>" required <%= isAssistente ? 'disabled' : '' %>>
+                            <input type="text" id="nomeTurma" name="nomeTurma" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: MPBI" value="<%= curso.nome_sgset %>">
                         </div>
                         <div>
                             <label for="docente" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
@@ -90,11 +210,10 @@
                                 </svg>
                                 Docente
                             </label>
-                            <select id="docente" name="docente" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" <%= isAssistente ? 'disabled' : '' %>>
-                              <option value="" disabled>Selecione o Docente</option>
-                                <option value="Daniel" <%= curso.docente === 'Daniel' ? 'selected' : '' %>>Daniel</option>
-                                <option value="Gabriel" <%= curso.docente === 'Gabriel' ? 'selected' : '' %>>Gabriel</option>
-                                <option value="Kauã" <%= curso.docente === 'Kauã' ? 'selected' : '' %>>Kauã</option>
+                            <select id="docente" name="docente" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+                                <% docentes.forEach(d => { %>
+                                  <option value="<%= d.id_docente %>" <%= curso.id_docente == d.id_docente ? 'selected' : '' %>><%= d.nome %></option>
+                                <% }) %>
                             </select>
                         </div>
                     </div>
@@ -229,7 +348,7 @@
                               </svg>
                               Nº de Vagas
                           </label>
-                          <input type="number" id="vagas" name="vagas" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: 25" value="<%= curso.vagas %>" <%= isAssistente ? 'disabled' : '' %>>
+                          <input type="number" id="vagas" name="vagas" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="Ex: 25" value="<%= curso.vagas %>">
                       </div>
                       <div>
                           <label for="matriculas" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
@@ -259,7 +378,10 @@
                                     </svg>
                                     Valor Inteiro (R$  )
                                 </label>
-                                <input type="number" step="0.01" id="valorInteiro" name="valorInteiro" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" value="<%= curso.preco && curso.preco > 0 ? Number(curso.preco).toFixed(2) : '' %>" <%= isAssistente ? 'disabled' : '' %>>
+                                <input type="text" step="0.01" id="valorInteiro" name="valorInteiro"
+                                class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                                value="<%= curso.preco && curso.preco > 0 ? Number(curso.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '' %>"
+                                <%= isAssistente ? 'disabled' : '' %>>
                             </div>
                             <div>
                                 <label for="numeroParcelas" class="flex items-center gap-2 block text-sm font-medium text-gray-700 mb-1">
@@ -277,7 +399,12 @@
                                   </svg>                              
                                     Valor Mensal (R$ )
                                 </label>
-                                <input type="number" step="0.01" id="valorMensal" name="valorMensal" class="w-full p-2 border bg-gray-100 border-gray-300 rounded-md" readonly value="<%= curso.preco && curso.preco > 0 && curso.parcelas_max ? (curso.preco / curso.parcelas_max).toFixed(2) : '' %>">
+                                <input type="text" step="0.01" id="valorMensal" name="valorMensal"
+                                class="w-full p-2 border bg-gray-100 border-gray-300 rounded-md"
+                                readonly
+                                value="<%= curso.preco && curso.preco > 0 && curso.parcelas_max
+                                            ? (curso.preco / curso.parcelas_max).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                                            : '' %>">
                             </div>
                         </div>
                     </div>
@@ -313,66 +440,93 @@
     </main>
  
     <script>
-      document.addEventListener('DOMContentLoaded', function () {
-          const cursoPagoCheckbox = document.getElementById('cursoPago');
-          const camposCursoPagoDiv = document.getElementById('camposCursoPago');
-          const valorInteiroInput = document.getElementById('valorInteiro');
-          const numeroParcelasInput = document.getElementById('numeroParcelas');
-          const valorMensalInput = document.getElementById('valorMensal');
-          const statusCursoSelect = document.getElementById('statusCurso');
-          const statusVisualSpan = document.getElementById('statusVisual');
-     
-          const form = document.getElementById('editCourseForm');
-     
-          // Mostrar/ocultar campos de curso pago
-          cursoPagoCheckbox.addEventListener('change', function () {
-              camposCursoPagoDiv.style.display = this.checked ? 'grid' : 'none';
-              if (!this.checked) {
-                  valorInteiroInput.value = '';
-                  numeroParcelasInput.value = '';
-                  valorMensalInput.value = '';
-              }
-          });
-     
-          // Calcular valor mensal
-          function calcularValorMensal() {
-              const valor = parseFloat(valorInteiroInput.value);
-              const parcelas = parseInt(numeroParcelasInput.value);
-              if (isNaN(valor) || isNaN(parcelas) || parcelas === 0) {
-                  valorMensalInput.value = '';
-              } else {
-                  valorMensalInput.value = (valor / parcelas).toFixed(2);
-              }
-          }
-     
-          valorInteiroInput.addEventListener('input', calcularValorMensal);
-          numeroParcelasInput.addEventListener('input', calcularValorMensal);
-     
-          // Atualizar bolinha de status
-          function atualizarStatusVisual() {
-              statusVisualSpan.className = 'status-indicator pointer-events-none absolute top-1/2 -translate-y-1/2 right-3';
-              if (statusCursoSelect.value) {
-                  statusVisualSpan.classList.add('status-' + statusCursoSelect.value);
-              }
-          }
-     
-          statusCursoSelect.addEventListener('change', atualizarStatusVisual);
-          atualizarStatusVisual();
-     
-          // Coletar dias selecionados em campo hidden (mesmo comportamento do Bootstrap)
-          const diasCheckboxes = form.querySelectorAll('input[type="checkbox"][name="dias_semana"]');
-          const hiddenDiasInput = document.createElement('input');
-          hiddenDiasInput.type = 'hidden';
-          hiddenDiasInput.name = 'dias';
-          form.appendChild(hiddenDiasInput);
-     
-          form.addEventListener('submit', function () {
-              const diasSelecionados = Array.from(diasCheckboxes)
-                  .filter(chk => chk.checked)
-                  .map(chk => chk.value);
-              hiddenDiasInput.value = diasSelecionados.join(',');
-          });
-      });
-      </script>      
+        document.addEventListener('DOMContentLoaded', function () {
+            const cursoPagoCheckbox = document.getElementById('cursoPago');
+            const camposCursoPagoDiv = document.getElementById('camposCursoPago');
+            const valorInteiroInput = document.getElementById('valorInteiro');
+            const numeroParcelasInput = document.getElementById('numeroParcelas');
+            const valorMensalInput = document.getElementById('valorMensal');
+            const statusCursoSelect = document.getElementById('statusCurso');
+            const statusVisualSpan = document.getElementById('statusVisual');
+            const diasCheckboxes = document.querySelectorAll('input[name="dias[]"]');
+            const hiddenDiasInput = document.getElementById('hiddenDias');
+            const form = document.getElementById('editCourseForm');
+
+            form.addEventListener('submit', (e) => {
+                // Limpar e enviar valorInteiro em formato numérico
+                valorInteiroInput.value = limparValor(valorInteiroInput.value).toFixed(2);
+                valorMensalInput.value = limparValor(valorMensalInput.value).toFixed(2);
+            });
+        
+            // Mostrar/ocultar campos de pagamento
+            cursoPagoCheckbox.addEventListener('change', function () {
+                camposCursoPagoDiv.style.display = this.checked ? 'grid' : 'none';
+            });
+        
+            // Converter texto formatado em número
+            function limparValor(valor) {
+                return parseFloat(valor.replace(/\./g, '').replace(',', '.')) || 0;
+            }
+        
+            // Formatar número com separadores e duas casas decimais
+            function formatarValor(valor) {
+                return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+        
+            // Calcular valor mensal automaticamente
+            function calcularValorMensal() {
+                const valor = limparValor(valorInteiroInput.value);
+                const parcelas = parseInt(numeroParcelasInput.value) || 1;
+                if (valor > 0 && parcelas > 0) {
+                    const mensal = valor / parcelas;
+                    valorMensalInput.value = formatarValor(mensal);
+                } else {
+                    valorMensalInput.value = '';
+                }
+            }
+        
+            // Formatar valor total enquanto digita
+            valorInteiroInput.addEventListener('input', () => {
+                const cursorPos = valorInteiroInput.selectionStart;
+                const valorNumerico = limparValor(valorInteiroInput.value);
+                valorInteiroInput.value = valorNumerico > 0 ? formatarValor(valorNumerico) : '';
+                valorInteiroInput.setSelectionRange(cursorPos, cursorPos);
+                calcularValorMensal();
+            });
+        
+            // Recalcular valor mensal ao mudar parcelas
+            numeroParcelasInput.addEventListener('input', calcularValorMensal);
+        
+            // Atualizar status visual do curso
+            function atualizarStatusVisual() {
+                const selectedValue = statusCursoSelect.value;
+                statusVisualSpan.className = 'status-indicator pointer-events-none absolute top-1/2 -translate-y-1/2 right-3';
+                if (selectedValue) {
+                    statusVisualSpan.classList.add('status-' + selectedValue);
+                }
+            }
+        
+            statusCursoSelect.addEventListener('change', atualizarStatusVisual);
+            atualizarStatusVisual();
+        
+            // Atualizar campo oculto com os dias da semana selecionados
+            function atualizarDiasSelecionados() {
+                const selecionados = Array.from(diasCheckboxes)
+                    .filter(chk => chk.checked)
+                    .map(chk => chk.value);
+                hiddenDiasInput.value = selecionados.join(',');
+            }
+        
+            diasCheckboxes.forEach(chk => chk.addEventListener('change', atualizarDiasSelecionados));
+            atualizarDiasSelecionados();
+        });
+        
+        // Efeito da navegação lateral
+        const sideNav = document.getElementById('side-nav');
+        const body = document.body;
+        sideNav.addEventListener('mouseenter', () => { body.style.paddingLeft = '240px'; });
+        sideNav.addEventListener('mouseleave', () => { body.style.paddingLeft = '72px'; });
+    </script>
+        
 </body>
 </html>

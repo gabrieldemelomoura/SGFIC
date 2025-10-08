@@ -1,9 +1,10 @@
 const CreateModel = require("../model/CreateModel");
+const verificarSenhaAlterada = require("../model/verficarSenhaAlterada");
 const autenticar = require("../model/middlewares");
 
 class HomeController {
     constructor(app) {
-        app.get("/home", autenticar, async (req, res) => {
+        app.get("/home", autenticar, verificarSenhaAlterada, async (req, res) => {
             try {
                 const cursosDb = await CreateModel.getAllCursos();
                 const cursosCompletos = [];
@@ -17,7 +18,7 @@ class HomeController {
                         nome: curso.nome,
                         nivel: curso.nivel || "-",
                         nome_sgset: turma.nome_sgset || "-",
-                        docente: turma.docente || "-",
+                        docente: turma.nome_docente || "-",
                         local: turma.local || "-",
                         turno: turma.turno || "-",
                         dias: turma.dias || "-",

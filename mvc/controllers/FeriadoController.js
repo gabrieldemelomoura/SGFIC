@@ -1,14 +1,23 @@
 const FeriadoModel = require("../model/FeriadoModel");
+const verificarSenhaAlterada = require("../model/verficarSenhaAlterada");
+const autenticar = require("../model/middlewares");
 
 class FeriadoController {
     constructor(app) {
         
         // LISTAR FERiados
-        app.get("/feriados", async (req, res) => {
+        app.get("/feriados", autenticar, verificarSenhaAlterada, async (req, res) => {
+            // Garantir que usuario sempre existe
+            const usuario = req.session.usuario || {};
+
+             // Bloquear assistentes sociais
+            if (usuario.cargo === "asa") {
+                return res.status(403).send("Acesso negado");
+            }
             try {
                 await connection.query("SET lc_time_names = 'pt_BR'");
                 const feriados = await FeriadoModel.getAll();
-                res.render("Feriado/feriadoHome.ejs", { feriados, podeExcluir: true });
+                res.render("Feriado/feriadoHome.ejs", { feriados, usuario});
             } catch (err) {
                 console.error("Erro ao buscar feriados:", err);
                 res.status(500).send("Erro ao carregar feriados");
@@ -16,7 +25,14 @@ class FeriadoController {
         });
 
         // FORMULÁRIO DE CRIAÇÃO
-        app.get("/feriados/create", (req, res) => {
+        app.get("/feriados/create", verificarSenhaAlterada, (req, res) => {
+            // Garantir que usuario sempre existe
+            const usuario = req.session.usuario || {};
+
+             // Bloquear assistentes sociais
+            if (usuario.cargo === "asa") {
+                return res.status(403).send("Acesso negado");
+            }
             res.render("Feriado/feriadoCreate.ejs");
         });
 
@@ -32,7 +48,14 @@ class FeriadoController {
         });
 
         // FORMULÁRIO DE EDIÇÃO
-        app.get("/feriados/edit/:id", async (req, res) => {
+        app.get("/feriados/edit/:id", verificarSenhaAlterada, async (req, res) => {
+            // Garantir que usuario sempre existe
+            const usuario = req.session.usuario || {};
+
+             // Bloquear assistentes sociais
+            if (usuario.cargo === "asa") {
+                return res.status(403).send("Acesso negado");
+            }
             try {
                 await connection.query("SET lc_time_names = 'pt_BR'");
                 const feriado = await FeriadoModel.getById(req.params.id);

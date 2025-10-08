@@ -8,6 +8,8 @@ const EditController = require("./mvc/controllers/EditController")
 const DeleteController = require("./mvc/controllers/DeleteController");
 const FeriadoController = require("./mvc/controllers/FeriadoController");
 const CalendarController = require("./mvc/controllers/CalendarController");
+const DocenteController = require("./mvc/controllers/DocenteController");
+const UsuarioController = require("./mvc/controllers/UsuarioController");
 
 
 class Server
@@ -52,6 +54,8 @@ class Server
     new DeleteController(this.app);
     new FeriadoController(this.app);
     new CalendarController(this.app);
+    new DocenteController(this.app);
+    new UsuarioController(this.app);
 }
 
     on()

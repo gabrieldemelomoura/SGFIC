@@ -1,19 +1,29 @@
 const EditModel = require("../model/EditModel");
 const autenticar = require("../model/middlewares"); // importar middleware
+const verificarSenhaAlterada = require("../model/verficarSenhaAlterada");
 
 class EditController {
     constructor(app) {
 
         // Formulário de edição protegido
-        app.get("/edit/:id", autenticar, async (req, res) => {
+        app.get("/edit/:id", autenticar, verificarSenhaAlterada, async (req, res) => {
+            
+            // Garantir que usuario sempre existe
+            const usuario = req.session.usuario || {};
+
+             // Bloquear assistentes sociais
+             if (usuario.cargo === "asa") {
+                return res.status(403).send("Acesso negado");
+            }
+
             const curso = await EditModel.getCursoById(req.params.id);
             curso.statusCurso = curso.statusCurso || "sem-cor";
-            const usuario = req.session.usuario;
-            res.render("Edit/edit.ejs", { curso, usuario });
+            const docentes = await EditModel.getAllDocentes();
+            res.render("Home/edit.ejs", { curso, usuario, docentes });
         });
         
         // Salvar edições
-        app.post("/edit/:id", autenticar, async (req, res) => {
+        app.post("/edit/:id", autenticar, verificarSenhaAlterada, async (req, res) => {
             try {
                 const data = req.body;
                 const id = req.params.id;
@@ -22,7 +32,7 @@ class EditController {
                 // Transformar dias selecionados em string separada por vírgula
                 const diasSelecionados = Array.isArray(data.dias_semana) ? data.dias_semana.join(', ') : '';
         
-                if (usuario.cargo === "assistente_social") {
+                if (usuario.cargo === "asa") {
                     await EditModel.updateMatriculas({
                         id_curso: id,
                         nome_sgset: data.nomeTurma,

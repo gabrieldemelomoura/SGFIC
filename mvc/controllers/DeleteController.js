@@ -13,13 +13,6 @@ class DeleteController {
 
     async deleteCurso(req, res) {
         const { id } = req.params;
-        const usuario = req.session.usuario;
-
-        // Verifica se o usuário tem permissão para excluir
-        if (!usuario || !(usuario.cargo === 'diretor' || usuario.cargo === 'coordenador')) {
-            req.session.mensagem = { texto: "Acesso negado: você não tem permissão para excluir este curso!" };
-            return res.redirect("/home");
-        }
 
         try {
             await DeleteModel.deleteCursoCompleto(id);

@@ -1,13 +1,26 @@
 const CreateModel = require("../model/CreateModel");
+const verificarSenhaAlterada = require("../model/verficarSenhaAlterada");
 const autenticar = require("../model/middlewares");
 
 class CreateController {
     constructor(app) {
         // Renderiza o formulário de criação
-        app.get("/create", autenticar, (req, res) => {
-            res.render("Create/create.ejs");
-        });
+        app.get("/create", autenticar, verificarSenhaAlterada, async (req, res) => {
+            // Garantir que usuario sempre existe
+            const usuario = req.session.usuario || {};
 
+             // Bloquear assistentes sociais
+            if (usuario.cargo === "asa") {
+                return res.status(403).send("Acesso negado");
+            }
+            try {
+                const docentes = await CreateModel.getAllDocentes();
+                res.render("Home/create.ejs", { docentes });
+            } catch (err) {
+                console.error(err);
+                res.send("Erro ao carregar o formulário");
+            }
+        });        
         // Recebe os dados do formulário
         app.post("/add", autenticar, async (req, res) => {
             try {
@@ -28,7 +41,7 @@ class CreateController {
                 }
 
                 // Cria a turma associada
-                await CreateModel.createTurma({
+                const idTurma = await CreateModel.createTurma({
                     id_curso: idCurso,
                     nome_sgset: data.nomeTurma,
                     docente: data.docente,
@@ -44,6 +57,7 @@ class CreateController {
                     matriculas: parseInt(data.matriculasRealizadas || 0),
                     status: data.statusCurso || "sem-cor"
                 });
+   
 
                 // Cria parcelas se for curso pago
                 if (data.cursoPago === "on" && parseFloat(data.valorMensal) > 0) {

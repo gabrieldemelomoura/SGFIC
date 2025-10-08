@@ -12,17 +12,133 @@
             flex-direction: column;
             min-height: 100vh;
             overflow-y: auto;
+            padding-left: 72px; /* Espaço para a nav recolhida (um pouco menor ) */
+            transition: padding-left 0.3s ease-in-out;
         }
         main {
             flex-grow: 1; 
+        }
+        /* Transições e Estilos da Navegação Lateral */
+        #side-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 72px; /* Largura recolhida (um pouco menor) */
+            background-color: #111827; /* bg-gray-900 */
+            color: white;
+            overflow: hidden;
+            transition: width 0.3s ease-in-out;
+            z-index: 100;
+        }
+
+        #side-nav:hover {
+            width: 250px; /* Largura expandida (diminuída) */
+        }
+
+        .nav-link-text {
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+            white-space: nowrap;
+        }
+
+        #side-nav:hover .nav-link-text {
+            opacity: 1;
+            transition-delay: 0.1s;
+        }
+        
+        /* Ajuste no padding e alinhamento dos links */
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem; /* 16px */
+            padding: 1rem; /* 12px */
+            border-radius: 0.5rem; /* 8px */
+        }
+
+        .nav-link i {
+            font-size: 1.125rem; /* 18px */
+            text-align: center;
+        }
+
+        /* Ajuste no padding do container da nav */
+        #side-nav-container {
+            padding: 0.6rem; /* 16px */
+        }
+        /* Estilo para o botão de logout fixado no final */
+        .logout-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 0.6rem;
+            border-top: 1px solid #374151; /* border-gray-700 */
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .logout-btn:hover {
+            background-color: #991b1b; /* red-800 */
+        }
+
+        .logout-btn i {
+            font-size: 1.125rem;
+            text-align: center;
         }
     </style>
 </head>
 <body class="bg-gray-50 font-sans">
 
-    <header class="bg-white border-b border-gray-200 py-3 px-6 flex-shrink-0">
-        <h2 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-graduation-cap text-red-600"></i> SENAI - SGFIC</h2>
-    </header>
+    <!-- Navegação Lateral -->
+    <nav id="side-nav" class="">
+        <div id="side-nav-container" class="flex flex-col">
+            <div class="flex items-center gap-4 mb-8 ml-2 h-10">
+                <i class="fa-solid fa-layer-group text-3xl text-blue-400"></i>
+                <span class="nav-link-text font-bold text-xl">SGFIC</span>
+            </div>
+            <ul class="flex flex-col gap-2">
+                <li>
+                    <a href="/home" class="nav-link hover:bg-gray-700 text-gray-300 hover:text-white">
+                        <i class="fa-solid fa-house"></i>
+                        <span class="nav-link-text font-semibold">Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/feriados" class="nav-link bg-gray-700 text-white">
+                        <i class="fa-solid fa-calendar-alt"></i>
+                        <span class="nav-link-text font-semibold">Gerenciar Feriados</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/docentes" class="nav-link hover:bg-gray-700 text-gray-300 hover:text-white">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span class="nav-link-text font-semibold">Gerenciar Docentes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/usuarios" class="nav-link hover:bg-gray-700 text-gray-300 hover:text-white">
+                        <i class="fas fa-user mr-2"></i>
+                        <span class="nav-link-text font-semibold">Gerenciar Usuários</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+         <!-- Botão de Logout -->
+         <div class="logout-container">
+            <a href="/logout" class="logout-btn bg-red-900 text-white hover:bg-red-800 w-full">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="nav-link-text font-semibold">Logout</span>
+            </a>
+        </div>
+    </nav>
 
     <main class="p-6 sm:p-8 lg:p-10 max-w-6xl mx-auto w-full">
         <form action="/feriados/create" method="POST" id="createHolidayForm" class="flex flex-col h-full">
@@ -99,5 +215,13 @@
         </form>
     </main>
 
+    <script>
+        // Navegação lateral
+        const sideNav = document.getElementById('side-nav');
+        const body = document.body;
+        
+        sideNav.addEventListener('mouseenter', () => { body.style.paddingLeft = '240px'; });
+        sideNav.addEventListener('mouseleave', () => { body.style.paddingLeft = '72px'; });
+    </script>
 </body>
 </html>
